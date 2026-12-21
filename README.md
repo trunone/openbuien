@@ -1,7 +1,7 @@
 # OpenBuien
 
-OpenBuien is a free, open-source Android rain-alert app built entirely on
-**open data**. No ads, no analytics, no trackers, no account and no backend server.
+OpenBuien is a free, open-source Android rain-alert app built entirely on **open data**. No ads, no
+analytics, no trackers, no account and no backend server.
 
 The interface is localized: **English is the default**, with Dutch translations (`values-nl`) used
 automatically when the device language is Dutch. The primary target region is the Netherlands /

@@ -104,7 +104,7 @@
     <string name="about_privacy">OpenBuien has no server and no account. Your saved locations and settings stay on your device. Your location is only used to fetch weather data for you and is not sent to us. There are no ads, analytics or trackers.</string>
     <string name="about_limits_title">Limitations</string>
     <string name="about_limits">OpenBuien is not an official warning service. Precipitation forecasts are uncertain. For official warnings always consult the KNMI (knmi.nl) or NL-Alert. The KNMI radar nowcast covers the Netherlands and parts of Belgium and Germany; elsewhere the app uses a coarser 15-minute forecast from Open-Meteo. The free anonymous KNMI WMS has a shared quota: when it is exhausted, the app falls back to Open-Meteo and the radar may be missing temporarily. With your own (free) KNMI WMS API key above you get your own quota.</string>
-    <string name="about_version">OpenBuien 0.1.2 (3) · open source</string>
+    <string name="about_version">OpenBuien 0.1.3 (4) · open source</string>
 
     <!-- Optional KNMI WMS API key -->
     <string name="knmi_key_title">KNMI WMS API key (optional)</string>
