@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/primary"
+        android:paddingStart="4dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_back"
+            android:contentDescription="@string/back"
+            android:padding="11dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="@string/about_title"
+            android:textColor="@color/white"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout style="@style/Card" android:layout_marginLeft="0dp" android:layout_marginRight="0dp">
+                <TextView
+                    android:id="@+id/aboutIntro"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/about_intro"
+                    android:textColor="@color/text"
+                    android:textSize="14sp"
+                    android:lineSpacingExtra="3dp" />
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/about_sources_title" />
+
+                <TextView
+                    android:id="@+id/aboutKnmi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/about_knmi"
+                    android:textColor="@color/text"
+                    android:textSize="13.5sp"
+                    android:lineSpacingExtra="3dp" />
+
+                <TextView
+                    android:id="@+id/aboutOpenMeteo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/about_openmeteo"
+                    android:textColor="@color/text"
+                    android:textSize="13.5sp"
+                    android:lineSpacingExtra="3dp" />
+
+                <TextView
+                    android:id="@+id/aboutGeocoding"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/about_geocoding"
+                    android:textColor="@color/text"
+                    android:textSize="13.5sp"
+                    android:lineSpacingExtra="3dp" />
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/about_privacy_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/about_privacy"
+                    android:textColor="@color/text"
+                    android:textSize="13.5sp"
+                    android:lineSpacingExtra="3dp" />
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/about_limits_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/about_limits"
+                    android:textColor="@color/text"
+                    android:textSize="13.5sp"
+                    android:lineSpacingExtra="3dp" />
+
+                <TextView
+                    style="@style/Caption"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/about_version" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

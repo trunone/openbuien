@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#0B4DA2</color>
+    <color name="primary_dark">#08386F</color>
+    <color name="primary_light">#E7F0FC</color>
+    <color name="accent">#2F80ED</color>
+    <color name="bg">#EEF4FB</color>
+    <color name="card">#FFFFFF</color>
+    <color name="text">#13243A</color>
+    <color name="text_muted">#5A6B82</color>
+    <color name="divider">#E3EAF3</color>
+    <color name="white">#FFFFFF</color>
+    <color name="input_bg">#F3F7FC</color>
+    <color name="input_stroke">#D5E1F0</color>
+    <color name="graph_line">#1565C0</color>
+    <color name="graph_fill_top">#8CBEF8</color>
+    <color name="graph_fill_bottom">#0A2F80</color>
+    <color name="graph_grid">#E3EAF3</color>
+    <color name="bar">#5B9BF0</color>
+    <color name="bar_highlight">#0B4DA2</color>
+    <color name="good">#1B8A5A</color>
+    <color name="warn_bg">#FFF4E0</color>
+    <color name="warn_text">#7A4A00</color>
+</resources>
