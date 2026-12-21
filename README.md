@@ -89,13 +89,17 @@ Requirements: JDK 17 or newer and Android SDK with platform 36 (build-tools 36.0
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21...'   # or any JDK 17+
 ./gradlew.bat :app:assembleDebug
+./gradlew.bat :app:assembleRelease   # release build, signed with the debug key for local sideloading
 ./gradlew.bat :app:testDebugUnitTest
 ```
 
 (The wrapper uses Gradle 8.13; AGP 8.10.1; Kotlin 2.1.20.)
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Enable “Install unknown
-apps” on the phone or use `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` and the installable release
+APK to `app/build/outputs/apk/release/app-release.apk`. The release build type is currently signed
+with the local debug keystore so it can be sideloaded; replace that with your own release keystore
+before publishing. Enable “Install unknown apps” on the phone or use
+`adb install -r app/build/outputs/apk/release/app-release.apk`.
 
 `sdk.dir` is read from `local.properties` (not committed).
 
