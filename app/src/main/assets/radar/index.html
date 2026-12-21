@@ -23,7 +23,17 @@
         #playBtn {
             width: 30px; height: 30px; min-width: 30px; border: none; border-radius: 50%;
             background: #0B4DA2; color: #fff; font-size: 14px; line-height: 30px;
-            padding: 0; text-align: center;
+            padding: 0; text-align: center; display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+        .pauseIcon {
+            display: inline-block; width: 11px; height: 12px;
+            border-left: 3px solid #fff; border-right: 3px solid #fff; box-sizing: border-box;
+        }
+        .playIcon {
+            display: inline-block; width: 0; height: 0; margin-left: 2px;
+            border-top: 6px solid transparent; border-bottom: 6px solid transparent;
+            border-left: 9px solid #fff;
         }
         #slider { flex: 1; min-width: 0; accent-color: #0B4DA2; height: 22px; }
         #frameLabel {
@@ -49,7 +59,7 @@
 <div id="map"></div>
 
 <div id="controls" class="controls hidden">
-    <button id="playBtn" type="button" aria-label="Afspelen of pauzeren">⏸</button>
+    <button id="playBtn" type="button" aria-label="Afspelen of pauzeren"></button>
     <input id="slider" type="range" min="0" max="0" value="0" step="1" aria-label="Tijdstip" />
     <span id="frameLabel"></span>
 </div>

@@ -12,16 +12,17 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import java.io.ByteArrayInputStream
+import java.util.concurrent.ConcurrentHashMap
 import app.openbuien.alerts.AlertScheduler
 import app.openbuien.data.Forecast
 import app.openbuien.data.Format
@@ -29,7 +30,6 @@ import app.openbuien.data.HourlyPoint
 import app.openbuien.data.KnmiRadarClient
 import app.openbuien.data.LocationStore
 import app.openbuien.data.Nowcast
-import app.openbuien.data.NowcastPoint
 import app.openbuien.data.NowcastSummaryCalculator
 import app.openbuien.data.OpenMeteoClient
 import app.openbuien.data.Place
@@ -56,6 +56,12 @@ class MainActivity : Activity() {
         private const val REQ_NOTIFICATIONS = 101
         private const val AUTO_REFRESH_CHECK_MS = 30_000L
         private const val STALE_AFTER_MS = 5 * 60_000L
+
+        /**
+         * Radar frame images in the WebView use this dummy URL. WebViewClient.shouldInterceptRequest
+         * downloads the real KNMI image in Kotlin, so an optional KNMI API key can be sent as header.
+         */
+        private const val FRAME_PROXY_BASE = "https://radar.openbuien.invalid/frame/"
     }
 
     private lateinit var store: LocationStore
@@ -97,6 +103,9 @@ class MainActivity : Activity() {
 
     private var radarReady = false
     private var lastRadarJson: String? = null
+    @Volatile
+    private var frameUrls: List<String> = emptyList()
+    private val frameCache = ConcurrentHashMap<Int, ByteArray>()
 
     private var updatingSwitch = false
 
@@ -254,7 +263,7 @@ class MainActivity : Activity() {
 
     private fun updateMyLocationLabel(lat: Double, lon: Double) {
         lastLabelAt = System.currentTimeMillis()
-        val language = if (Locale.getDefault().language == "nl") "nl" else "en"
+        val language = "nl" // keep place names in the same language as the interface
         executor.execute {
             val place = runCatching { PlaceSearchClient.reverse(lat, lon, language) }.getOrNull() ?: return@execute
             runOnUiThread {
@@ -276,6 +285,7 @@ class MainActivity : Activity() {
         loading = true
         val generation = ++loadGeneration
         val place = selected
+        val apiKey = store.knmiApiKey
 
         btnRefresh.isEnabled = false
         if (showSpinner) updatedText.text = getString(R.string.loading)
@@ -296,12 +306,12 @@ class MainActivity : Activity() {
 
             if (forecast != null) {
                 // KNMI radar nowcast + radar frames. Base URLs and times come from the open KNMI WMS.
-                val referenceTime = runCatching { KnmiRadarClient.fetchReferenceTime() }.getOrNull()
+                val referenceTime = runCatching { KnmiRadarClient.fetchReferenceTime(apiKey) }.getOrNull()
                 if (referenceTime != null) {
-                    radarData = runCatching { KnmiRadarClient.buildRadarData(referenceTime, zone) }.getOrNull()
+                    radarData = runCatching { KnmiRadarClient.buildRadarData(referenceTime, zone, apiKey) }.getOrNull()
                     if (KnmiRadarClient.contains(place.lat, place.lon)) {
                         val radarPoints = runCatching {
-                            KnmiRadarClient.fetchNowcast(place.lat, place.lon, referenceTime)
+                            KnmiRadarClient.fetchNowcast(place.lat, place.lon, referenceTime, apiKey)
                         }.getOrNull()
                         if (!radarPoints.isNullOrEmpty()) {
                             nowcast = Nowcast(
@@ -433,15 +443,44 @@ class MainActivity : Activity() {
                     view?.evaluateJavascript("window.renderRadar($json);", null)
                 }
             }
+
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                val url = request?.url?.toString() ?: return null
+                if (!url.startsWith(FRAME_PROXY_BASE)) return null
+                val index = url.substring(FRAME_PROXY_BASE.length).toIntOrNull() ?: return null
+                val realUrl = frameUrls.getOrNull(index) ?: return emptyResponse(404, "Not Found")
+                return try {
+                    val bytes = frameCache[index] ?: KnmiRadarClient.fetchFrameBytes(realUrl, store.knmiApiKey).also {
+                        frameCache[index] = it
+                    }
+                    WebResourceResponse(
+                        "image/png", null, 200, "OK",
+                        mapOf("Cache-Control" to "no-store"),
+                        ByteArrayInputStream(bytes)
+                    )
+                } catch (_: Throwable) {
+                    emptyResponse(502, "Bad Gateway")
+                }
+            }
         }
         radarWeb.loadUrl("file:///android_asset/radar/index.html")
     }
 
+    private fun emptyResponse(status: Int, reason: String): WebResourceResponse =
+        WebResourceResponse("text/plain", "UTF-8", status, reason, emptyMap(), ByteArrayInputStream(ByteArray(0)))
+
     private fun renderRadar(radar: RadarData?, place: Place) {
         val root = JSONObject()
         val frames = JSONArray()
-        radar?.frames?.forEach { f ->
-            frames.put(JSONObject().put("label", f.label).put("url", f.url))
+        val sourceFrames = radar?.frames ?: emptyList()
+        // WebView requests the dummy URLs; shouldInterceptRequest supplies the real images.
+        frameUrls = sourceFrames.map { it.url }
+        frameCache.clear()
+        sourceFrames.forEachIndexed { index, frame ->
+            frames.put(JSONObject().put("label", frame.label).put("url", FRAME_PROXY_BASE + index))
         }
         root.put("frames", frames)
         root.put(

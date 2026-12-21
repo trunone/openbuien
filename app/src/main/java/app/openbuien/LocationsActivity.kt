@@ -122,7 +122,7 @@ class LocationsActivity : Activity() {
         btnSearch.isEnabled = false
         hideKeyboard()
 
-        val language = if (Locale.getDefault().language == "nl") "nl" else "en"
+        val language = "nl" // interface and place names are Dutch
         executor.execute {
             val outcome = runCatching { PlaceSearchClient.search(query, language) }
             runOnUiThread {
@@ -209,7 +209,7 @@ class LocationsActivity : Activity() {
             }
             val lat = location.latitude
             val lon = location.longitude
-            val language = if (Locale.getDefault().language == "nl") "nl" else "en"
+            val language = "nl" // keep place names in the same language as the interface
             executor.execute {
                 val place = runCatching { PlaceSearchClient.reverse(lat, lon, language) }.getOrNull()
                     ?: Place(

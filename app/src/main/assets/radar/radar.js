@@ -5,10 +5,11 @@
     var NL_CENTER = [52.1326, 5.2913];
     var map = L.map('map', {
         zoomControl: true,
-        attributionControl: true,
+        attributionControl: false,
         minZoom: 5,
         maxZoom: 11
     }).setView(NL_CENTER, 7);
+    L.control.attribution({ prefix: false }).addTo(map);
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -28,7 +29,20 @@
     var marker = null;
     var current = 0;
     var playing = true;
-    var preload = [];
+    var preloaded = {};
+
+    function preloadFrom(start, count) {
+        if (frames.length < 2) return;
+        for (var k = 0; k < count; k++) {
+            var i = ((start + k) % frames.length + frames.length) % frames.length;
+            var url = frames[i].url;
+            if (!preloaded[url]) {
+                preloaded[url] = true;
+                var img = new Image();
+                img.src = url;
+            }
+        }
+    }
 
     function showMessage(text) {
         if (text) {
@@ -40,7 +54,7 @@
     }
 
     function updatePlayButton() {
-        playBtn.textContent = playing ? '⏸' : '▶';
+        playBtn.innerHTML = playing ? '<span class="pauseIcon"></span>' : '<span class="playIcon"></span>';
     }
 
     function showFrame(index) {
@@ -49,6 +63,8 @@
         overlay.setUrl(frames[current].url);
         slider.value = String(current);
         frameLabel.textContent = frames[current].label;
+        // Warm the next few frames only, so we do not fire 25 requests at once.
+        if (playing) preloadFrom(current + 1, 2);
     }
 
     // One global animation timer; it simply does nothing while there are no frames.
@@ -96,7 +112,7 @@
             map.removeLayer(overlay);
             overlay = null;
         }
-        preload = [];
+        preloaded = {};
 
         if (!frames.length) {
             controls.classList.add('hidden');
@@ -125,12 +141,5 @@
             zIndex: 5
         }).addTo(map);
         showFrame(0);
-
-        // Warm the browser cache so the animation plays smoothly.
-        for (var i = 0; i < frames.length; i++) {
-            var img = new Image();
-            img.src = frames[i].url;
-            preload.push(img);
-        }
     };
 })();

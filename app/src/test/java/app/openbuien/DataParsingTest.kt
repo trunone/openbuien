@@ -142,6 +142,15 @@ class DataParsingTest {
         assertEquals(25, radar.frames.size)
         assertEquals("16:30  +0 min", radar.frames.first().label)
         assertEquals("18:30  +120 min", radar.frames.last().label)
+
+        // Anonymous endpoint by default, authenticated endpoint when an API key is supplied.
+        assertTrue(url.startsWith("https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server"))
+        assertTrue(frame.startsWith("https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server"))
+        val keyedUrl = KnmiRadarClient.nowcastUrl(52.37, 4.89, ref, "my-key")
+        assertTrue(keyedUrl.startsWith("https://api.dataplatform.knmi.nl/wms/adaguc-server"))
+        assertTrue(KnmiRadarClient.capabilitiesUrl("my-key").startsWith("https://api.dataplatform.knmi.nl/wms/adaguc-server"))
+        assertTrue(KnmiRadarClient.frameUrl(Instant.parse("2026-12-21T17:40:00Z"), ref, "my-key")
+            .startsWith("https://api.dataplatform.knmi.nl/wms/adaguc-server"))
     }
 
     // ------------------------------------------------------ summary logic

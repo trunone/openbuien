@@ -15,9 +15,13 @@ import kotlin.math.floor
  * - Point values come from WMS GetFeatureInfo on layer "precipitation_nowcast".
  *   One request with a TIME range returns all 5-minute steps for the next 2 hours.
  * - Radar images come from WMS GetMap with the same reference_time/time pair.
+ *
+ * Without an API key the shared anonymous WMS is used (small shared quota). When the user
+ * supplies a free KNMI API key, the authenticated endpoint is used with an Authorization header.
  */
 object KnmiRadarClient {
-    private const val WMS = "https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server"
+    private const val ANONYMOUS_WMS = "https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server"
+    private const val KEYED_WMS = "https://api.dataplatform.knmi.nl/wms/adaguc-server"
     private const val DATASET = "radar_forecast_2.0a"
 
     // Domain of the Dutch radar composite (also used for the GetMap bounding box).
@@ -38,8 +42,14 @@ object KnmiRadarClient {
     fun contains(lat: Double, lon: Double): Boolean =
         lat in SOUTH..NORTH && lon in WEST..EAST
 
-    fun capabilitiesUrl(): String =
-        "$WMS?DATASET=$DATASET&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities"
+    private fun wmsBase(apiKey: String?): String =
+        if (apiKey.isNullOrBlank()) ANONYMOUS_WMS else KEYED_WMS
+
+    private fun authHeaders(apiKey: String?): Map<String, String> =
+        if (apiKey.isNullOrBlank()) emptyMap() else mapOf("Authorization" to apiKey.trim())
+
+    fun capabilitiesUrl(apiKey: String? = null): String =
+        "${wmsBase(apiKey)}?DATASET=$DATASET&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities"
 
     /** Default reference_time (start of the nowcast run) from GetCapabilities. */
     fun parseReferenceTime(capabilitiesXml: String): Instant? {
@@ -50,12 +60,12 @@ object KnmiRadarClient {
     }
 
     /** One WMS GetFeatureInfo request covering the whole 2 hour nowcast range. */
-    fun nowcastUrl(lat: Double, lon: Double, referenceTime: Instant): String {
+    fun nowcastUrl(lat: Double, lon: Double, referenceTime: Instant, apiKey: String? = null): String {
         val i = floor((lon - WEST) / (EAST - WEST) * GRID_W).toInt().coerceIn(0, GRID_W - 1)
         val j = floor((NORTH - lat) / (NORTH - SOUTH) * GRID_H).toInt().coerceIn(0, GRID_H - 1)
         val ref = WMS_TIME.format(referenceTime)
         val end = WMS_TIME.format(referenceTime.plus(Duration.ofHours(2)))
-        return "$WMS?DATASET=$DATASET&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo" +
+        return "${wmsBase(apiKey)}?DATASET=$DATASET&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo" +
             "&LAYERS=precipitation_nowcast&QUERY_LAYERS=precipitation_nowcast&STYLES=" +
             "&CRS=EPSG:4326&BBOX=$SOUTH,$WEST,$NORTH,$EAST&WIDTH=$GRID_W&HEIGHT=$GRID_H" +
             "&I=$i&J=$j&INFO_FORMAT=application/json&reference_time=$ref&TIME=$ref/$end"
@@ -84,27 +94,30 @@ object KnmiRadarClient {
         return result.associateBy { it.time }.values.sortedBy { it.time }
     }
 
-    fun fetchReferenceTime(): Instant {
-        val xml = Http.get(capabilitiesUrl())
+    fun fetchReferenceTime(apiKey: String? = null): Instant {
+        val xml = Http.get(capabilitiesUrl(apiKey), authHeaders(apiKey))
         return parseReferenceTime(xml) ?: error("Geen reference_time in KNMI-capabilities")
     }
 
-    fun fetchNowcast(lat: Double, lon: Double, referenceTime: Instant): List<NowcastPoint> =
-        parseNowcast(Http.get(nowcastUrl(lat, lon, referenceTime)))
+    fun fetchNowcast(lat: Double, lon: Double, referenceTime: Instant, apiKey: String? = null): List<NowcastPoint> =
+        parseNowcast(Http.get(nowcastUrl(lat, lon, referenceTime, apiKey), authHeaders(apiKey)))
 
-    fun frameUrl(time: Instant, referenceTime: Instant): String =
-        "$WMS?DATASET=$DATASET&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap" +
+    fun fetchFrameBytes(frameUrl: String, apiKey: String? = null): ByteArray =
+        Http.getBytes(frameUrl, authHeaders(apiKey))
+
+    fun frameUrl(time: Instant, referenceTime: Instant, apiKey: String? = null): String =
+        "${wmsBase(apiKey)}?DATASET=$DATASET&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap" +
             "&LAYERS=precipitation_nowcast&STYLES=$STYLE&CRS=CRS:84" +
             "&BBOX=$WEST,$SOUTH,$EAST,$NORTH&WIDTH=$OVERLAY_W&HEIGHT=$OVERLAY_H" +
             "&FORMAT=image/png&TRANSPARENT=TRUE&reference_time=${WMS_TIME.format(referenceTime)}" +
             "&TIME=${WMS_TIME.format(time)}"
 
-    fun buildRadarData(referenceTime: Instant, zone: ZoneId): RadarData {
+    fun buildRadarData(referenceTime: Instant, zone: ZoneId, apiKey: String? = null): RadarData {
         val timeFmt = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()).withZone(zone)
         val frames = (0..24).map { step ->
             val t = referenceTime.plus(Duration.ofMinutes(step * 5L))
             val label = timeFmt.format(t) + if (step == 0) "  +0 min" else "  +${step * 5} min"
-            RadarFrame(t, label, frameUrl(t, referenceTime))
+            RadarFrame(t, label, frameUrl(t, referenceTime, apiKey))
         }
         return RadarData(referenceTime, frames)
     }

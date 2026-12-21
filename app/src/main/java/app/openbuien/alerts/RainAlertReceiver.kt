@@ -39,7 +39,7 @@ class RainAlertReceiver : BroadcastReceiver() {
         val place = store.getSelected()
         val now = Instant.now()
 
-        val points: List<NowcastPoint> = fetchPoints(place.lat, place.lon, now)
+        val points: List<NowcastPoint> = fetchPoints(place.lat, place.lon, now, store.knmiApiKey)
         if (points.isEmpty()) return
 
         val summary = NowcastSummaryCalculator.summarize(points, now)
@@ -84,11 +84,11 @@ class RainAlertReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun fetchPoints(lat: Double, lon: Double, now: Instant): List<NowcastPoint> {
+    private fun fetchPoints(lat: Double, lon: Double, now: Instant, apiKey: String?): List<NowcastPoint> {
         if (KnmiRadarClient.contains(lat, lon)) {
-            val reference = runCatching { KnmiRadarClient.fetchReferenceTime() }.getOrNull()
+            val reference = runCatching { KnmiRadarClient.fetchReferenceTime(apiKey) }.getOrNull()
             if (reference != null) {
-                val points = runCatching { KnmiRadarClient.fetchNowcast(lat, lon, reference) }.getOrNull()
+                val points = runCatching { KnmiRadarClient.fetchNowcast(lat, lon, reference, apiKey) }.getOrNull()
                 if (!points.isNullOrEmpty()) return points
             }
         }

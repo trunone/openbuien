@@ -76,8 +76,19 @@ class LocationStore(context: Context) {
             prefs.edit().putLong(KEY_LAST_PROACTIVE_AT, value).apply()
         }
 
+    /** Optional free KNMI Data Platform API key. When empty the anonymous WMS is used. */
+    var knmiApiKey: String?
+        get() = prefs.getString(KEY_KNMI_KEY, null)?.takeIf { it.isNotBlank() }
+        set(value) {
+            val trimmed = value?.trim().orEmpty()
+            val editor = prefs.edit()
+            if (trimmed.isEmpty()) editor.remove(KEY_KNMI_KEY) else editor.putString(KEY_KNMI_KEY, trimmed)
+            editor.apply()
+        }
+
     companion object {
         const val PREFS = "openbuien"
+        const val KEY_KNMI_KEY = "knmi_api_key"
         const val KEY_SAVED = "saved_locations"
         const val KEY_SELECTED = "selected_location"
         const val KEY_ALERTS = "alerts_enabled"

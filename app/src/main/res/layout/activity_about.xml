@@ -94,6 +94,63 @@
                     android:textSize="13.5sp"
                     android:lineSpacingExtra="3dp" />
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@color/divider" />
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/knmi_key_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/knmi_key_info"
+                    android:textColor="@color/text"
+                    android:textSize="13.5sp"
+                    android:lineSpacingExtra="3dp" />
+
+                <EditText
+                    android:id="@+id/knmiKeyInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input"
+                    android:hint="@string/knmi_key_hint"
+                    android:inputType="textVisiblePassword|textNoSuggestions"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:imeOptions="actionDone"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:textColor="@color/text"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/btnSaveKnmiKey"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_pill_primary"
+                    android:gravity="center"
+                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/save"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/knmiKeyStatus"
+                    style="@style/Caption"
+                    android:layout_marginTop="6dp" />
+
                 <TextView
                     style="@style/CardTitle"
                     android:layout_marginTop="16dp"

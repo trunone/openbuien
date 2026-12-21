@@ -70,6 +70,16 @@
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy">OpenBuien heeft geen server en geen account. Je opgeslagen locaties en instellingen blijven lokaal op je toestel. Je locatie wordt alleen gebruikt om weerdata voor je op te halen en wordt niet naar ons verstuurd. Er zijn geen advertenties, analytics of trackers.</string>
     <string name="about_limits_title">Beperkingen</string>
-    <string name="about_limits">OpenBuien is geen officiële waarschuwingdienst. Neerslagverwachtingen zijn onzeker. Raadpleeg voor officiële waarschuwingen altijd het KNMI (knmi.nl) of NL-Alert. De KNMI-radarnowcast dekt Nederland en een deel van België en Duitsland; daarbuiten wordt een grovere 15-minutenverwachting van Open-Meteo gebruikt.</string>
+    <string name="about_limits">OpenBuien is geen officiële waarschuwingdienst. Neerslagverwachtingen zijn onzeker. Raadpleeg voor officiële waarschuwingen altijd het KNMI (knmi.nl) of NL-Alert. De KNMI-radarnowcast dekt Nederland en een deel van België en Duitsland; daarbuiten wordt een grovere 15-minutenverwachting van Open-Meteo gebruikt. De gratis anonieme KNMI-WMS heeft een gedeeld quotum: is dat bereikt, dan valt de app terug op Open-Meteo en kan de radar tijdelijk ontbreken. Met een eigen (gratis) KNMI API-sleutel hierboven gebruik je een eigen quotum.</string>
     <string name="about_version">OpenBuien 0.1.0 (1) · open source</string>
+
+    <!-- Optional KNMI API key -->
+    <string name="knmi_key_title">KNMI API-sleutel (optioneel)</string>
+    <string name="knmi_key_info">De anonieme KNMI-WMS heeft een gedeeld quotum en kan snel vol zitten. Vraag gratis een sleutel aan op dataplatform.knmi.nl (Open Data API) en plak hem hier voor een eigen quotum. Laat het veld leeg en tik op Opslaan om de sleutel te wissen. De sleutel wordt alleen lokaal op dit toestel opgeslagen.</string>
+    <string name="knmi_key_hint">Plak hier je KNMI API-sleutel</string>
+    <string name="save">Opslaan</string>
+    <string name="knmi_key_status_none">Geen sleutel ingesteld · anonieme WMS (beperkt gedeeld quotum)</string>
+    <string name="knmi_key_status_set">Sleutel ingesteld · WMS met eigen quotum</string>
+    <string name="knmi_key_saved">KNMI API-sleutel opgeslagen</string>
+    <string name="knmi_key_removed">KNMI API-sleutel gewist</string>
 </resources>
