@@ -103,16 +103,23 @@
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy">OpenBuien heeft geen server en geen account. Je opgeslagen locaties en instellingen blijven lokaal op je toestel. Je locatie wordt alleen gebruikt om weerdata voor je op te halen en wordt niet naar ons verstuurd. Er zijn geen advertenties, analytics of trackers.</string>
     <string name="about_limits_title">Beperkingen</string>
-    <string name="about_limits">OpenBuien is geen officiële waarschuwingdienst. Neerslagverwachtingen zijn onzeker. Raadpleeg voor officiële waarschuwingen altijd het KNMI (knmi.nl) of NL-Alert. De KNMI-radarnowcast dekt Nederland en een deel van België en Duitsland; daarbuiten wordt een grovere 15-minutenverwachting van Open-Meteo gebruikt. De gratis anonieme KNMI-WMS heeft een gedeeld quotum: is dat bereikt, dan valt de app terug op Open-Meteo en kan de radar tijdelijk ontbreken. Met een eigen (gratis) KNMI API-sleutel hierboven gebruik je een eigen quotum.</string>
-    <string name="about_version">OpenBuien 0.1.1 (2) · open source</string>
+    <string name="about_limits">OpenBuien is geen officiële waarschuwingdienst. Neerslagverwachtingen zijn onzeker. Raadpleeg voor officiële waarschuwingen altijd het KNMI (knmi.nl) of NL-Alert. De KNMI-radarnowcast dekt Nederland en een deel van België en Duitsland; daarbuiten wordt een grovere 15-minutenverwachting van Open-Meteo gebruikt. De gratis anonieme KNMI-WMS heeft een gedeeld quotum: is dat bereikt, dan valt de app terug op Open-Meteo en kan de radar tijdelijk ontbreken. Met een eigen (gratis) KNMI WMS-API-sleutel hierboven gebruik je een eigen quotum.</string>
+    <string name="about_version">OpenBuien 0.1.2 (3) · open source</string>
 
-    <!-- Optionele KNMI API-sleutel -->
-    <string name="knmi_key_title">KNMI API-sleutel (optioneel)</string>
-    <string name="knmi_key_info">De anonieme KNMI-WMS heeft een gedeeld quotum en kan snel vol zitten. Vraag gratis een sleutel aan op dataplatform.knmi.nl (Open Data API) en plak hem hier voor een eigen quotum. Laat het veld leeg en tik op Opslaan om de sleutel te wissen. De sleutel wordt alleen lokaal op dit toestel opgeslagen.</string>
-    <string name="knmi_key_hint">Plak hier je KNMI API-sleutel</string>
+    <!-- Optionele KNMI WMS API-sleutel -->
+    <string name="knmi_key_title">KNMI WMS API-sleutel (optioneel)</string>
+    <string name="knmi_key_info">De anonieme KNMI-WMS heeft een gedeeld quotum en kan snel vol zitten. Vraag in de KNMI API Catalog een gratis sleutel aan voor de WMS-API (developer.dataplatform.knmi.nl/apis) en plak hem hier voor een eigen quotum. Sleutels gelden per API: een Open Data API-sleutel wordt door de WMS geweigerd. Laat het veld leeg en tik op Opslaan om de sleutel te wissen. De sleutel wordt alleen lokaal op dit toestel opgeslagen.</string>
+    <string name="knmi_key_hint">Plak hier je KNMI WMS API-sleutel</string>
     <string name="save">Opslaan</string>
+    <string name="test_key">Test sleutel</string>
     <string name="knmi_key_status_none">Geen sleutel ingesteld · anonieme WMS (beperkt gedeeld quotum)</string>
     <string name="knmi_key_status_set">Sleutel ingesteld · WMS met eigen quotum</string>
-    <string name="knmi_key_saved">KNMI API-sleutel opgeslagen</string>
-    <string name="knmi_key_removed">KNMI API-sleutel gewist</string>
+    <string name="knmi_key_saved">KNMI WMS API-sleutel opgeslagen</string>
+    <string name="knmi_key_removed">KNMI WMS API-sleutel gewist</string>
+    <string name="knmi_key_testing">Sleutel testen…</string>
+    <string name="knmi_key_test_ok">Sleutel geaccepteerd door de KNMI-WMS.</string>
+    <string name="knmi_key_test_rejected">KNMI weigert deze sleutel voor de WMS-API (HTTP 401/403). Gebruik een WMS-API-sleutel uit de API Catalog, geen Open Data API-sleutel.</string>
+    <string name="knmi_key_test_invalid">Onverwachte reactie van de KNMI-WMS.</string>
+    <string name="knmi_key_test_unreachable">Kon de KNMI-WMS niet bereiken om de sleutel te testen.</string>
+    <string name="knmi_key_test_empty">Vul eerst een sleutel in.</string>
 </resources>

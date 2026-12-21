@@ -6,6 +6,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.GZIPInputStream
 
+/** Non-2xx HTTP response; exposes the status code so callers can tell a rejected API key (401/403). */
+class HttpStatusException(val statusCode: Int, url: String, body: String) :
+    IOException("HTTP $statusCode for $url: $body")
+
 /** Tiny HTTP helper on top of HttpURLConnection (no third-party dependencies). */
 object Http {
     const val USER_AGENT = "OpenBuien/0.1 (Android; open-source weather app)"
@@ -34,9 +38,9 @@ object Http {
         return if (encoding?.contains("gzip", ignoreCase = true) == true) GZIPInputStream(raw) else raw
     }
 
-    private fun errorMessage(conn: HttpURLConnection, url: String): String {
+    private fun httpError(conn: HttpURLConnection, url: String): HttpStatusException {
         val body = conn.errorStream?.bufferedReader()?.use { it.readText() }?.take(300).orEmpty()
-        return "HTTP ${conn.responseCode} for $url: $body"
+        return HttpStatusException(conn.responseCode, url, body)
     }
 
     fun get(
@@ -47,7 +51,7 @@ object Http {
     ): String {
         val conn = open(url, headers, "application/json, application/xml, text/xml, */*", connectTimeoutMs, readTimeoutMs)
         try {
-            if (conn.responseCode !in 200..299) throw IOException(errorMessage(conn, url))
+            if (conn.responseCode !in 200..299) throw httpError(conn, url)
             return inputStreamOf(conn).bufferedReader(Charsets.UTF_8).use { it.readText() }
         } finally {
             conn.disconnect()
@@ -63,7 +67,7 @@ object Http {
     ): ByteArray {
         val conn = open(url, headers, "image/png, image/*, */*", connectTimeoutMs, readTimeoutMs)
         try {
-            if (conn.responseCode !in 200..299) throw IOException(errorMessage(conn, url))
+            if (conn.responseCode !in 200..299) throw httpError(conn, url)
             return inputStreamOf(conn).use { it.readBytes() }
         } finally {
             conn.disconnect()

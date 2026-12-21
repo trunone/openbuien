@@ -103,16 +103,23 @@
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy">OpenBuien has no server and no account. Your saved locations and settings stay on your device. Your location is only used to fetch weather data for you and is not sent to us. There are no ads, analytics or trackers.</string>
     <string name="about_limits_title">Limitations</string>
-    <string name="about_limits">OpenBuien is not an official warning service. Precipitation forecasts are uncertain. For official warnings always consult the KNMI (knmi.nl) or NL-Alert. The KNMI radar nowcast covers the Netherlands and parts of Belgium and Germany; elsewhere the app uses a coarser 15-minute forecast from Open-Meteo. The free anonymous KNMI WMS has a shared quota: when it is exhausted, the app falls back to Open-Meteo and the radar may be missing temporarily. With your own (free) KNMI API key above you get your own quota.</string>
-    <string name="about_version">OpenBuien 0.1.1 (2) · open source</string>
+    <string name="about_limits">OpenBuien is not an official warning service. Precipitation forecasts are uncertain. For official warnings always consult the KNMI (knmi.nl) or NL-Alert. The KNMI radar nowcast covers the Netherlands and parts of Belgium and Germany; elsewhere the app uses a coarser 15-minute forecast from Open-Meteo. The free anonymous KNMI WMS has a shared quota: when it is exhausted, the app falls back to Open-Meteo and the radar may be missing temporarily. With your own (free) KNMI WMS API key above you get your own quota.</string>
+    <string name="about_version">OpenBuien 0.1.2 (3) · open source</string>
 
-    <!-- Optional KNMI API key -->
-    <string name="knmi_key_title">KNMI API key (optional)</string>
-    <string name="knmi_key_info">The anonymous KNMI WMS has a shared quota and can fill up quickly. Request a free key at dataplatform.knmi.nl (Open Data API) and paste it here for your own quota. Leave the field empty and tap Save to remove the key. The key is stored only locally on this device.</string>
-    <string name="knmi_key_hint">Paste your KNMI API key here</string>
+    <!-- Optional KNMI WMS API key -->
+    <string name="knmi_key_title">KNMI WMS API key (optional)</string>
+    <string name="knmi_key_info">The anonymous KNMI WMS has a shared quota and can fill up quickly. Request a free key in the KNMI API Catalog for the WMS API (developer.dataplatform.knmi.nl/apis) and paste it here for your own quota. Keys are per API: an Open Data API key is rejected by the WMS. Leave the field empty and tap Save to remove the key. The key is stored only locally on this device.</string>
+    <string name="knmi_key_hint">Paste your KNMI WMS API key here</string>
     <string name="save">Save</string>
+    <string name="test_key">Test key</string>
     <string name="knmi_key_status_none">No key set · anonymous WMS (limited shared quota)</string>
     <string name="knmi_key_status_set">Key set · WMS with your own quota</string>
-    <string name="knmi_key_saved">KNMI API key saved</string>
-    <string name="knmi_key_removed">KNMI API key removed</string>
+    <string name="knmi_key_saved">KNMI WMS API key saved</string>
+    <string name="knmi_key_removed">KNMI WMS API key removed</string>
+    <string name="knmi_key_testing">Testing key…</string>
+    <string name="knmi_key_test_ok">Key accepted by the KNMI WMS.</string>
+    <string name="knmi_key_test_rejected">KNMI refused this key for the WMS API (HTTP 401/403). Use a WMS API key from the API Catalog, not an Open Data API key.</string>
+    <string name="knmi_key_test_invalid">Unexpected response from the KNMI WMS.</string>
+    <string name="knmi_key_test_unreachable">Could not reach the KNMI WMS to test the key.</string>
+    <string name="knmi_key_test_empty">Enter a key first.</string>
 </resources>

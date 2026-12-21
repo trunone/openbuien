@@ -1,6 +1,7 @@
 package app.openbuien.data
 
 import org.json.JSONArray
+import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -111,6 +112,26 @@ object KnmiRadarClient {
             "&BBOX=$WEST,$SOUTH,$EAST,$NORTH&WIDTH=$OVERLAY_W&HEIGHT=$OVERLAY_H" +
             "&FORMAT=image/png&TRANSPARENT=TRUE&reference_time=${WMS_TIME.format(referenceTime)}" +
             "&TIME=${WMS_TIME.format(time)}"
+
+    enum class KeyTestResult { EMPTY, OK, REJECTED, INVALID, UNREACHABLE }
+
+    /**
+     * Checks a user-supplied key against the authenticated WMS endpoint. KNMI issues separate keys
+     * per API (Open Data API, EDR API, WMS API); a key for another API yields HTTP 403 here.
+     */
+    fun testWmsKey(apiKey: String?): KeyTestResult {
+        if (apiKey.isNullOrBlank()) return KeyTestResult.EMPTY
+        return try {
+            val xml = Http.get(capabilitiesUrl(apiKey), authHeaders(apiKey), readTimeoutMs = 12_000)
+            if (parseReferenceTime(xml) != null) KeyTestResult.OK else KeyTestResult.INVALID
+        } catch (e: HttpStatusException) {
+            if (e.statusCode == 401 || e.statusCode == 403) KeyTestResult.REJECTED else KeyTestResult.INVALID
+        } catch (_: IOException) {
+            KeyTestResult.UNREACHABLE
+        } catch (_: Throwable) {
+            KeyTestResult.UNREACHABLE
+        }
+    }
 
     fun buildRadarData(referenceTime: Instant, zone: ZoneId, apiKey: String? = null): RadarData {
         val timeFmt = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()).withZone(zone)

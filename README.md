@@ -23,9 +23,11 @@ Belgium, where KNMI's 5-minute radar nowcast is available.
 - **Rain alerts**: an opt-in notification on the selected location when rain starts, stops, or is
   expected within 90 minutes. Uses an inexact `AlarmManager` repeat (about every 15 minutes; Doze
   may delay it).
-- **Optional KNMI API key**: the free anonymous KNMI WMS has a small shared quota. A free personal
-  KNMI Data Platform key (entered in the About screen) switches the app to the authenticated WMS
-  endpoint with its own quota.
+- **Optional KNMI WMS API key**: the free anonymous KNMI WMS has a small shared quota. A free
+  **WMS API key** from the KNMI API Catalog (entered in the About screen) switches the app to the
+  authenticated WMS endpoint with its own quota. KNMI issues a separate key per API (WMS, Open
+  Data, EDR); an Open Data API key is rejected by the WMS. A “Test key” button checks the key
+  against the WMS and reports 401/403 clearly.
 - **Sources & privacy screen** with attribution and licences.
 
 ## Data sources and licences
@@ -120,8 +122,13 @@ before publishing. Enable “Install unknown apps” on the phone or use
   shape plus a cached real KNMI radar image. The real KNMI WMS endpoints and all Open-Meteo /
   places endpoints were tested directly from the development PC before that. The test-only relay and
   URL overrides are not part of this repository.
-- The optional KNMI API-key path (authenticated WMS endpoint with `Authorization` header) follows
-  KNMI's documented WMS access but was not exercised with a real key in this environment.
+- The optional WMS-key path follows KNMI's documented authenticated WMS endpoint and sends the key
+  as-is in the `Authorization` header. Tested against the live KNMI endpoints: no header returns
+  HTTP 401 “Authorization field missing”; an Open Data API key returns HTTP 403 “Access to this API
+  has been disallowed” on the WMS, while that same key works on the Open Data API (`/open-data/v1/…`
+  returns 200). The app's “Test key” button reports this as a rejected key and explains that a
+  **WMS API key** from the API Catalog is required. Successful keyed WMS access could not be
+  verified without a WMS API key.
 
 ## Known limitations / ideas
 

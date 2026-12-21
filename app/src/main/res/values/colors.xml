@@ -21,4 +21,5 @@
     <color name="good">#1B8A5A</color>
     <color name="warn_bg">#FFF4E0</color>
     <color name="warn_text">#7A4A00</color>
+    <color name="error">#B3261E</color>
 </resources>
