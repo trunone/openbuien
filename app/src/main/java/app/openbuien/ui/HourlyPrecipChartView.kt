@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
+import app.openbuien.R
 import app.openbuien.data.Format
 import app.openbuien.data.HourlyPoint
 import java.time.ZoneId
@@ -23,6 +24,9 @@ class HourlyPrecipChartView @JvmOverloads constructor(
     private var hours: List<HourlyPoint> = emptyList()
     private val zone: ZoneId = ZoneId.systemDefault()
     private val density = resources.displayMetrics.density
+
+    private val unitLabel: String = context.getString(R.string.chart_unit_mm_h)
+    private val noDataLabel: String = context.getString(R.string.chart_no_hourly_data)
 
     private fun dp(v: Float): Float = v * density
 
@@ -70,7 +74,7 @@ class HourlyPrecipChartView @JvmOverloads constructor(
         val n = hours.size
 
         if (n == 0) {
-            canvas.drawText("Geen gegevens", w / 2f, h / 2f, emptyPaint)
+            canvas.drawText(noDataLabel, w / 2f, h / 2f, emptyPaint)
             return
         }
 
@@ -88,7 +92,7 @@ class HourlyPrecipChartView @JvmOverloads constructor(
             canvas.drawText(label, left - dp(6f), y + dp(4f), textPaint)
         }
         textPaint.textAlign = Paint.Align.LEFT
-        canvas.drawText("mm/u", left, dp(11f), textPaint)
+        canvas.drawText(unitLabel, left, dp(11f), textPaint)
 
         val slot = chartW / n
         val barWidth = slot * 0.58f

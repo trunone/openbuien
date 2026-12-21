@@ -9,6 +9,7 @@ import android.graphics.Path
 import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
+import app.openbuien.R
 import app.openbuien.data.NowcastPoint
 import java.time.Instant
 import java.util.Locale
@@ -25,6 +26,11 @@ class RainGraphView @JvmOverloads constructor(
     private var points: List<NowcastPoint> = emptyList()
     private var now: Instant = Instant.now()
     private val density = resources.displayMetrics.density
+
+    private val unitLabel: String = context.getString(R.string.chart_unit_mm_h)
+    private val noDataLabel: String = context.getString(R.string.chart_no_data)
+    private val nowLabel: String = context.getString(R.string.chart_now)
+    private val plus2hLabel: String = context.getString(R.string.chart_plus_2h)
 
     private fun dp(v: Float): Float = v * density
 
@@ -80,7 +86,7 @@ class RainGraphView @JvmOverloads constructor(
         val chartH = bottom - top
 
         if (points.size < 2) {
-            canvas.drawText("Geen neerslagdata", w / 2f, h / 2f, emptyPaint)
+            canvas.drawText(noDataLabel, w / 2f, h / 2f, emptyPaint)
             return
         }
 
@@ -111,22 +117,18 @@ class RainGraphView @JvmOverloads constructor(
             canvas.drawText(label, left - dp(6f), y + dp(4f), textPaint)
         }
         textPaint.textAlign = Paint.Align.LEFT
-        canvas.drawText("mm/u", left, dp(11f), textPaint)
+        canvas.drawText(unitLabel, left, dp(11f), textPaint)
 
         // Subtle vertical line at "now".
         canvas.drawLine(xFor(0.0), top, xFor(0.0), bottom, nowLinePaint)
 
         // X labels.
-        val xLabels = listOf(0.0 to "Nu", 30.0 to "+30", 60.0 to "+60", 90.0 to "+90", 120.0 to "+2u")
+        val xLabels = listOf(0.0 to nowLabel, 30.0 to "+30", 60.0 to "+60", 90.0 to "+90", 120.0 to plus2hLabel)
         for ((minute, label) in xLabels) {
             val x = xFor(minute)
             textPaint.textAlign = when (minute) {
                 0.0 -> Paint.Align.LEFT
-                120.0 -> {
-                    // Keep the last label inside the view.
-                    val align = Paint.Align.RIGHT
-                    align
-                }
+                120.0 -> Paint.Align.RIGHT
                 else -> Paint.Align.CENTER
             }
             val drawX = when (minute) {

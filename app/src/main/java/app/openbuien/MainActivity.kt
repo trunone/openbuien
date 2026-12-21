@@ -38,6 +38,7 @@ import app.openbuien.data.RadarData
 import app.openbuien.data.WmoCodes
 import app.openbuien.ui.HourlyPrecipChartView
 import app.openbuien.ui.RainGraphView
+import app.openbuien.ui.localizedText
 import app.openbuien.util.DeviceLocation
 import org.json.JSONArray
 import org.json.JSONObject
@@ -263,7 +264,7 @@ class MainActivity : Activity() {
 
     private fun updateMyLocationLabel(lat: Double, lon: Double) {
         lastLabelAt = System.currentTimeMillis()
-        val language = "nl" // keep place names in the same language as the interface
+        val language = Format.appLanguage()
         executor.execute {
             val place = runCatching { PlaceSearchClient.reverse(lat, lon, language) }.getOrNull() ?: return@execute
             runOnUiThread {
@@ -286,6 +287,8 @@ class MainActivity : Activity() {
         val generation = ++loadGeneration
         val place = selected
         val apiKey = store.knmiApiKey
+        val knmiSourceLabel = getString(R.string.nowcast_source_knmi)
+        val openMeteoSourceLabel = getString(R.string.nowcast_source_openmeteo)
 
         btnRefresh.isEnabled = false
         if (showSpinner) updatedText.text = getString(R.string.loading)
@@ -316,7 +319,7 @@ class MainActivity : Activity() {
                         if (!radarPoints.isNullOrEmpty()) {
                             nowcast = Nowcast(
                                 points = radarPoints,
-                                sourceLabel = "KNMI-radarnowcast · stappen van 5 min · CC BY 4.0",
+                                sourceLabel = knmiSourceLabel,
                                 isRadar = true
                             )
                         }
@@ -327,7 +330,7 @@ class MainActivity : Activity() {
                     if (points.isNotEmpty()) {
                         nowcast = Nowcast(
                             points = points,
-                            sourceLabel = "Open-Meteo 15-minutenneerslag (buiten het KNMI-radargebied) · CC BY 4.0",
+                            sourceLabel = openMeteoSourceLabel,
                             isRadar = false
                         )
                     }
@@ -344,7 +347,7 @@ class MainActivity : Activity() {
                 if (fc != null) {
                     renderForecast(fc, nowcast, now)
                     renderRadar(radarData, place)
-                    updatedText.text = "Bijgewerkt om ${Format.timeLabel(Instant.now(), zone)} · bronnen: KNMI & Open-Meteo"
+                    updatedText.text = getString(R.string.updated_at, Format.timeLabel(Instant.now(), zone))
                 } else {
                     updatedText.text = getString(R.string.load_error)
                     Toast.makeText(this, R.string.load_error, Toast.LENGTH_LONG).show()
@@ -361,18 +364,22 @@ class MainActivity : Activity() {
         currentTemp.text = Format.temp(c.temperature)
         currentDesc.text = WmoCodes.description(c.weatherCode)
         currentIcon.text = WmoCodes.emoji(c.weatherCode, c.isDay)
-        currentFeels.text = "Voelt als ${Format.temp(c.feelsLike)}"
+        currentFeels.text = getString(R.string.feels_like, Format.temp(c.feelsLike))
         val today = forecast.daily.firstOrNull()
         currentRange.text = if (today != null) {
-            "Max ${Format.temp(today.tempMax)} · Min ${Format.temp(today.tempMin)}"
+            getString(R.string.range_max_min, Format.temp(today.tempMax), Format.temp(today.tempMin))
         } else ""
-        currentWind.text = "${Format.windDirection(c.windDirectionDeg)} ${c.windSpeedKmh.roundToInt()} km/u"
-        currentPrecip.text = "${String.format(Locale.getDefault(), "%.1f", c.precipitation)} mm"
-        currentCloud.text = c.cloudCover?.let { "$it%" } ?: "–"
+        currentWind.text = getString(
+            R.string.wind_value,
+            Format.windDirection(c.windDirectionDeg),
+            c.windSpeedKmh.roundToInt()
+        )
+        currentPrecip.text = getString(R.string.precip_mm, Format.mm(c.precipitation))
+        currentCloud.text = c.cloudCover?.let { getString(R.string.cloud_percent, it) } ?: "–"
 
         if (nowcast != null && nowcast.points.isNotEmpty()) {
             val summary = NowcastSummaryCalculator.summarize(nowcast.points, now)
-            nowcastSummary.text = summary.text
+            nowcastSummary.text = summary.localizedText(this)
             rainGraph.setData(nowcast.points, now)
             nowcastSource.text = nowcast.sourceLabel
         } else {
@@ -496,6 +503,13 @@ class MainActivity : Activity() {
             )
         }
         root.put("message", if (frames.length() == 0) getString(R.string.radar_unavailable) else "")
+        root.put(
+            "labels",
+            JSONObject()
+                .put("play", getString(R.string.radar_play_pause))
+                .put("time", getString(R.string.radar_time_slider))
+                .put("osm", getString(R.string.map_osm_attribution))
+        )
 
         val json = root.toString()
         lastRadarJson = json

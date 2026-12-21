@@ -1,6 +1,8 @@
 package app.openbuien
 
+import app.openbuien.data.Format
 import app.openbuien.data.KnmiRadarClient
+import app.openbuien.data.NowcastOutcome
 import app.openbuien.data.NowcastPoint
 import app.openbuien.data.NowcastSummaryCalculator
 import app.openbuien.data.OpenMeteoClient
@@ -165,9 +167,9 @@ class DataParsingTest {
         val pts = points(Instant.parse("2026-12-21T16:30:00Z"), 15, listOf(0.0, 0.0, 0.4, 0.8, 0.2, 0.0, 0.0, 0.0, 0.0))
         val s = NowcastSummaryCalculator.summarize(pts, now)
         assertFalse(s.wetNow)
+        assertEquals(NowcastOutcome.RAIN_STARTS, s.outcome)
         assertEquals(25, s.startsInMin)
         assertNull(s.stopsInMin)
-        assertEquals("Regen begint over ±25 min", s.text)
         assertEquals(0.8, s.peakRate, 1e-9)
     }
 
@@ -177,9 +179,9 @@ class DataParsingTest {
         val pts = points(Instant.parse("2026-12-21T16:30:00Z"), 15, listOf(0.6, 0.8, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
         val s = NowcastSummaryCalculator.summarize(pts, now)
         assertTrue(s.wetNow)
+        assertEquals(NowcastOutcome.RAIN_STOPS, s.outcome)
         assertNull(s.startsInMin)
         assertEquals(40, s.stopsInMin) // slots 16:30/45/17:00 are wet, 17:15 is dry -> 42 min -> rounded to 40
-        assertEquals("Regen stopt over ±40 min", s.text)
     }
 
     @Test
@@ -188,8 +190,8 @@ class DataParsingTest {
         val pts = points(Instant.parse("2026-12-21T16:30:00Z"), 15, List(9) { 0.0 })
         val s = NowcastSummaryCalculator.summarize(pts, now)
         assertFalse(s.wetNow)
+        assertEquals(NowcastOutcome.DRY, s.outcome)
         assertNull(s.startsInMin)
-        assertEquals("Het blijft de komende 2 uur droog", s.text)
     }
 
     @Test
@@ -198,15 +200,35 @@ class DataParsingTest {
         val pts = points(Instant.parse("2026-12-21T16:30:00Z"), 15, List(9) { 0.5 })
         val s = NowcastSummaryCalculator.summarize(pts, now)
         assertTrue(s.wetNow)
+        assertEquals(NowcastOutcome.RAIN_CONTINUES, s.outcome)
         assertNull(s.stopsInMin)
-        assertEquals("Regen houdt de komende 2 uur aan", s.text)
+    }
+
+    @Test
+    fun summarySoonTransitionsWithFiveMinuteSteps() {
+        // KNMI steps: 16:30 dry, 16:35 wet -> rain starts within ±5 min ("any moment").
+        val now = Instant.parse("2026-12-21T16:32:00Z")
+        val startsSoon = NowcastSummaryCalculator.summarize(
+            points(Instant.parse("2026-12-21T16:30:00Z"), 5, listOf(0.0, 0.6, 0.6, 0.6, 0.6)),
+            now
+        )
+        assertEquals(NowcastOutcome.RAIN_STARTS_SOON, startsSoon.outcome)
+        assertEquals(5, startsSoon.startsInMin)
+
+        // 16:30 wet, 16:35 dry -> rain stops within ±5 min.
+        val stopsSoon = NowcastSummaryCalculator.summarize(
+            points(Instant.parse("2026-12-21T16:30:00Z"), 5, listOf(0.6, 0.0, 0.0, 0.0, 0.0)),
+            now
+        )
+        assertEquals(NowcastOutcome.RAIN_STOPS_SOON, stopsSoon.outcome)
+        assertEquals(5, stopsSoon.stopsInMin)
     }
 
     @Test
     fun summaryEmpty() {
         val s = NowcastSummaryCalculator.summarize(emptyList(), Instant.now())
         assertFalse(s.wetNow)
-        assertTrue(s.text.contains("Geen neerslagverwachting"))
+        assertEquals(NowcastOutcome.UNAVAILABLE, s.outcome)
     }
 
     // ------------------------------------------------------------ places
@@ -240,11 +262,28 @@ class DataParsingTest {
     }
 
     @Test
-    fun wmoCodesHaveDescriptions() {
+    fun wmoCodesAreLocalizedWithEnglishDefault() {
         for (code in listOf(0, 1, 2, 3, 45, 51, 61, 65, 71, 80, 82, 95, 99)) {
-            assertTrue(WmoCodes.description(code).isNotBlank())
+            assertTrue(WmoCodes.description(code, "en").isNotBlank())
+            assertTrue(WmoCodes.description(code, "nl").isNotBlank())
             assertTrue(WmoCodes.emoji(code).isNotBlank())
         }
-        assertEquals("Zware regen", WmoCodes.description(65))
+        assertEquals("Heavy rain", WmoCodes.description(65, "en"))
+        assertEquals("Zware regen", WmoCodes.description(65, "nl"))
+        assertEquals("Overcast", WmoCodes.description(3, "en"))
+        assertEquals("Bewolkt", WmoCodes.description(3, "nl"))
+        // Any non-Dutch language falls back to English.
+        assertEquals("Partly cloudy", WmoCodes.description(2, "de"))
+    }
+
+    @Test
+    fun formattingFollowsLanguage() {
+        val t = Instant.parse("2026-12-21T17:00:00Z")
+        assertEquals("17:00", Format.hourLabel(t, java.time.ZoneOffset.UTC, "en"))
+        assertEquals("17u", Format.hourLabel(t, java.time.ZoneOffset.UTC, "nl"))
+        assertEquals("S", Format.windDirection(197, "en"))
+        assertEquals("Z", Format.windDirection(197, "nl"))
+        assertEquals("SW", Format.windDirection(225, "en"))
+        assertEquals("ZW", Format.windDirection(225, "nl"))
     }
 }

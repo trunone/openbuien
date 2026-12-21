@@ -19,6 +19,7 @@ import android.widget.ImageButton
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import app.openbuien.data.Format
 import app.openbuien.data.LocationStore
 import app.openbuien.data.Place
 import app.openbuien.data.PlaceSearchClient
@@ -122,7 +123,7 @@ class LocationsActivity : Activity() {
         btnSearch.isEnabled = false
         hideKeyboard()
 
-        val language = "nl" // interface and place names are Dutch
+        val language = Format.appLanguage() // place names follow the device language (nl or en)
         executor.execute {
             val outcome = runCatching { PlaceSearchClient.search(query, language) }
             runOnUiThread {
@@ -209,7 +210,7 @@ class LocationsActivity : Activity() {
             }
             val lat = location.latitude
             val lon = location.longitude
-            val language = "nl" // keep place names in the same language as the interface
+            val language = Format.appLanguage() // place names follow the device language (nl or en)
             executor.execute {
                 val place = runCatching { PlaceSearchClient.reverse(lat, lon, language) }.getOrNull()
                     ?: Place(

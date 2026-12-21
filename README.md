@@ -3,7 +3,9 @@
 OpenBuien is a free, open-source Android rain-alert app built entirely on
 **open data**. No ads, no analytics, no trackers, no account and no backend server.
 
-The interface is in Dutch (the primary target region is the Netherlands / Belgium).
+The interface is localized: **English is the default**, with Dutch translations (`values-nl`) used
+automatically when the device language is Dutch. The primary target region is the Netherlands /
+Belgium, where KNMI's 5-minute radar nowcast is available.
 
 ## Features
 
@@ -105,8 +107,9 @@ before publishing. Enable “Install unknown apps” on the phone or use
 
 ## Verification
 
-- Unit tests (`DataParsingTest`, 11 tests) cover Open-Meteo parsing, KNMI capability/nowcast
-  parsing, URL construction, place search/reverse parsing and the nowcast summary logic. All pass.
+- Unit tests (`DataParsingTest`, 13 tests) cover Open-Meteo parsing, KNMI capability/nowcast
+  parsing, URL construction (anonymous and API-key endpoints), place search/reverse parsing, the
+  nowcast summary logic and English/Dutch formatting. All pass.
 - The UI was exercised on a Pixel 4 XL (Android 17): main screen, radar animation, 24h chart,
   location search/saved list/delete, current location with permission flow, About screen, alert
   toggle, and a posted rain notification.
@@ -131,7 +134,8 @@ before publishing. Enable “Install unknown apps” on the phone or use
 - “My location” while the app is in the foreground is refreshed on resume; there is no background
   location tracking.
 - No daily (multi-day) forecast card yet; the API already parses `daily` high/low for today.
-- UI strings are Dutch only.
+- UI strings exist for English (default) and Dutch; other languages fall back to English, while
+  place names from geocoding follow English/Dutch accordingly.
 
 ## Licence
 

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenBuien</string>
+    <string name="refresh">Verversen</string>
+    <string name="about">Over en bronnen</string>
+    <string name="location_default">Locatie kiezen</string>
+    <string name="location_sub_default">Tik om een locatie te kiezen</string>
+
+    <string name="nowcast_title">Neerslag komende 2 uur</string>
+    <string name="radar_title">Radar</string>
+    <string name="radar_sub">KNMI-radarnowcast · stappen van 5 minuten · komende 2 uur</string>
+    <string name="radar_source">Radar: KNMI radar_forecast 2.0 (CC BY 4.0) · Kaart: © OpenStreetMap-bijdragers (ODbL)</string>
+    <string name="hourly_title">Komende 24 uur</string>
+    <string name="hourly_source">Open-Meteo · uurlijkse verwachting</string>
+    <string name="alerts_title">Regenmelding</string>
+    <string name="alerts_off">Ontvang een melding als het op deze locatie begint of stopt met regenen. De app controleert ongeveer elke 15 minuten.</string>
+    <string name="alerts_on">Aan · je krijgt een melding als het begint of stopt met regenen op deze locatie.</string>
+    <string name="alerts_no_permission">Geen toestemming voor meldingen; zet dit aan in de Android-instellingen.</string>
+    <string name="metric_wind">Wind</string>
+    <string name="metric_precip">Neerslag nu</string>
+    <string name="metric_cloud">Bewolking</string>
+    <string name="footer_about">Geen advertenties · Geen tracking · Over de gebruikte open data</string>
+    <string name="updated_never">Nog niet bijgewerkt</string>
+    <string name="loading">Laden…</string>
+    <string name="load_error">Kon de gegevens niet laden. Controleer je internetverbinding.</string>
+    <string name="nowcast_unavailable">Neerslagverwachting tijdelijk niet beschikbaar.</string>
+    <string name="radar_unavailable">Radar tijdelijk niet beschikbaar.</string>
+    <string name="my_location">Mijn locatie</string>
+    <string name="my_location_sub">Huidige locatie via gps/netwerk</string>
+
+    <!-- Dynamische labels -->
+    <string name="feels_like">Voelt als %1$s</string>
+    <string name="range_max_min">Max %1$s · Min %2$s</string>
+    <string name="wind_value">%1$s %2$d km/u</string>
+    <string name="precip_mm">%1$s mm</string>
+    <string name="cloud_percent">%1$d%%</string>
+    <string name="updated_at">Bijgewerkt om %1$s · bronnen: KNMI &amp; Open-Meteo</string>
+    <string name="nowcast_source_knmi">KNMI-radarnowcast · stappen van 5 min · CC BY 4.0</string>
+    <string name="nowcast_source_openmeteo">Open-Meteo 15-minutenneerslag (buiten het KNMI-radargebied) · CC BY 4.0</string>
+
+    <!-- Samenvatting boven de grafiek -->
+    <string name="summary_unavailable">Geen neerslagverwachting beschikbaar</string>
+    <string name="summary_dry">Het blijft de komende 2 uur droog</string>
+    <string name="summary_rain_starts_soon">Regen begint elk moment</string>
+    <string name="summary_rain_starts">Regen begint over ±%1$d min</string>
+    <string name="summary_rain_stops_soon">Regen stopt elk moment</string>
+    <string name="summary_rain_stops">Regen stopt over ±%1$d min</string>
+    <string name="summary_rain_continues">Regen houdt de komende 2 uur aan</string>
+
+    <!-- Grafieken -->
+    <string name="chart_unit_mm_h">mm/u</string>
+    <string name="chart_now">Nu</string>
+    <string name="chart_plus_2h">+2u</string>
+    <string name="chart_no_data">Geen neerslagdata</string>
+    <string name="chart_no_hourly_data">Geen gegevens</string>
+
+    <!-- Radar WebView: kaartattributie -->
+    <string name="map_osm_attribution">&amp;copy; &lt;a href="https://www.openstreetmap.org/copyright"&gt;OpenStreetMap&lt;/a&gt;-bijdragers</string>
+
+    <!-- Toegankelijkheid radar-webview -->
+    <string name="radar_play_pause">Afspelen of pauzeren</string>
+    <string name="radar_time_slider">Tijdstip</string>
+
+    <!-- Locaties -->
+    <string name="locations_title">Locaties</string>
+    <string name="locations_sub">Kies een locatie of voeg een plaats toe</string>
+    <string name="use_my_location">Gebruik mijn huidige locatie</string>
+    <string name="search_hint">Zoek een plaats…</string>
+    <string name="search">Zoek</string>
+    <string name="saved_locations">Opgeslagen locaties</string>
+    <string name="search_results">Zoekresultaten · tik om toe te voegen</string>
+    <string name="searching">Zoeken…</string>
+    <string name="search_empty">Geen plaatsen gevonden.</string>
+    <string name="search_error">Zoeken mislukt. Controleer je internetverbinding.</string>
+    <string name="saved_empty">Nog geen opgeslagen locaties.\nZoek hierboven een plaats of gebruik je huidige locatie.</string>
+    <string name="location_fetching">Locatie bepalen…</string>
+    <string name="location_failed">Kon je locatie niet bepalen. Zorg dat locatie aanstaat en probeer het opnieuw.</string>
+    <string name="location_permission_denied">Zonder locatietoestemming kunnen we je huidige locatie niet gebruiken.</string>
+    <string name="delete_location_title">Locatie verwijderen?</string>
+    <string name="delete_location_message">“%1$s” wordt uit je opgeslagen locaties verwijderd.</string>
+    <string name="delete">Verwijderen</string>
+    <string name="cancel">Annuleren</string>
+    <string name="selected">Geselecteerd</string>
+    <string name="back">Terug</string>
+    <string name="add">Toevoegen</string>
+
+    <!-- Regenmeldingen -->
+    <string name="alert_channel_name">Regenmeldingen</string>
+    <string name="alert_channel_desc">Melding als het op je gekozen locatie begint of stopt met regenen</string>
+    <string name="alert_rain_now">Het regent nu in %1$s.</string>
+    <string name="alert_rain_stops">Het regent nu in %1$s. Stopt over ±%2$d min.</string>
+    <string name="alert_dry_now">Het is droog geworden in %1$s.</string>
+    <string name="alert_dry_next">Het is droog geworden in %1$s. Volgende regen over ±%2$d min.</string>
+    <string name="alert_rain_soon">Regen begint over ±%1$d min in %2$s.</string>
+
+    <!-- Over-scherm -->
+    <string name="about_title">Over OpenBuien</string>
+    <string name="about_intro">OpenBuien is een vrije, open-source weerapp voor regenmeldingen en korte verwachtingen. De app gebruikt uitsluitend open data, toont geen advertenties en bevat geen analytics of trackers. OpenBuien is een onafhankelijk project.</string>
+    <string name="about_sources_title">Gegevensbronnen</string>
+    <string name="about_knmi_html">&lt;b&gt;KNMI radarnowcast&lt;/b&gt; (&lt;i&gt;radar_forecast&lt;/i&gt; 2.0) — 5-minuten-neerslagverwachting tot 2 uur vooruit voor Nederland en omstreken, opgehaald via de WMS van de KNMI Data Platform. Licentie: CC BY 4.0.&lt;br&gt;&lt;a href="https://dataplatform.knmi.nl/dataset/radar-forecast-2-0"&gt;dataplatform.knmi.nl/dataset/radar-forecast-2-0&lt;/a&gt;</string>
+    <string name="about_openmeteo_html">&lt;b&gt;Open-Meteo&lt;/b&gt; — actueel weer, 24-uursverwachting en (buiten het KNMI-radargebied) 15-minutenneerslag. Open-Meteo combineert open weermodellen (o.a. DWD ICON, ECMWF, NOAA GFS). Licentie data: CC BY 4.0; de API is gratis voor niet-commercieel gebruik.&lt;br&gt;&lt;a href="https://open-meteo.com/"&gt;open-meteo.com&lt;/a&gt;</string>
+    <string name="about_geocoding_html">&lt;b&gt;Open-Meteo Geocoding&lt;/b&gt; (GeoNames) — plaatsen zoeken.&lt;br&gt;&lt;b&gt;OpenStreetMap &amp;amp; Nominatim&lt;/b&gt; — kaarttegels en omgekeerd geocoderen. © OpenStreetMap-bijdragers, ODbL.&lt;br&gt;&lt;b&gt;Leaflet&lt;/b&gt; — kaartbibliotheek (BSD-2-Clause).</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_privacy">OpenBuien heeft geen server en geen account. Je opgeslagen locaties en instellingen blijven lokaal op je toestel. Je locatie wordt alleen gebruikt om weerdata voor je op te halen en wordt niet naar ons verstuurd. Er zijn geen advertenties, analytics of trackers.</string>
+    <string name="about_limits_title">Beperkingen</string>
+    <string name="about_limits">OpenBuien is geen officiële waarschuwingdienst. Neerslagverwachtingen zijn onzeker. Raadpleeg voor officiële waarschuwingen altijd het KNMI (knmi.nl) of NL-Alert. De KNMI-radarnowcast dekt Nederland en een deel van België en Duitsland; daarbuiten wordt een grovere 15-minutenverwachting van Open-Meteo gebruikt. De gratis anonieme KNMI-WMS heeft een gedeeld quotum: is dat bereikt, dan valt de app terug op Open-Meteo en kan de radar tijdelijk ontbreken. Met een eigen (gratis) KNMI API-sleutel hierboven gebruik je een eigen quotum.</string>
+    <string name="about_version">OpenBuien 0.1.1 (2) · open source</string>
+
+    <!-- Optionele KNMI API-sleutel -->
+    <string name="knmi_key_title">KNMI API-sleutel (optioneel)</string>
+    <string name="knmi_key_info">De anonieme KNMI-WMS heeft een gedeeld quotum en kan snel vol zitten. Vraag gratis een sleutel aan op dataplatform.knmi.nl (Open Data API) en plak hem hier voor een eigen quotum. Laat het veld leeg en tik op Opslaan om de sleutel te wissen. De sleutel wordt alleen lokaal op dit toestel opgeslagen.</string>
+    <string name="knmi_key_hint">Plak hier je KNMI API-sleutel</string>
+    <string name="save">Opslaan</string>
+    <string name="knmi_key_status_none">Geen sleutel ingesteld · anonieme WMS (beperkt gedeeld quotum)</string>
+    <string name="knmi_key_status_set">Sleutel ingesteld · WMS met eigen quotum</string>
+    <string name="knmi_key_saved">KNMI API-sleutel opgeslagen</string>
+    <string name="knmi_key_removed">KNMI API-sleutel gewist</string>
+</resources>

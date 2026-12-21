@@ -69,7 +69,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="@string/about_knmi"
                     android:textColor="@color/text"
                     android:textSize="13.5sp"
                     android:lineSpacingExtra="3dp" />
@@ -79,7 +78,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="@string/about_openmeteo"
                     android:textColor="@color/text"
                     android:textSize="13.5sp"
                     android:lineSpacingExtra="3dp" />
@@ -89,7 +87,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="@string/about_geocoding"
                     android:textColor="@color/text"
                     android:textSize="13.5sp"
                     android:lineSpacingExtra="3dp" />

@@ -11,9 +11,11 @@
     }).setView(NL_CENTER, 7);
     L.control.attribution({ prefix: false }).addTo(map);
 
+    var osmAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers'
+        attribution: osmAttribution
     }).addTo(map);
 
     map.attributionControl.addAttribution('Radar: KNMI (CC BY 4.0)');
@@ -93,6 +95,16 @@
     window.renderRadar = function (payload) {
         if (!payload) return;
 
+        if (payload.labels) {
+            if (payload.labels.play) playBtn.setAttribute('aria-label', payload.labels.play);
+            if (payload.labels.time) slider.setAttribute('aria-label', payload.labels.time);
+            if (payload.labels.osm && payload.labels.osm !== osmAttribution) {
+                map.attributionControl.removeAttribution(osmAttribution);
+                osmAttribution = payload.labels.osm;
+                map.attributionControl.addAttribution(osmAttribution);
+            }
+        }
+
         // Location marker (only when the selected place is inside the radar domain).
         if (marker) {
             map.removeLayer(marker);
@@ -116,7 +128,7 @@
 
         if (!frames.length) {
             controls.classList.add('hidden');
-            showMessage(payload.message || 'Radar tijdelijk niet beschikbaar.');
+            showMessage(payload.message || 'Radar temporarily unavailable.');
             return;
         }
 

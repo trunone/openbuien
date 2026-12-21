@@ -95,7 +95,7 @@ class LocationStore(context: Context) {
         const val KEY_LAST_WET = "last_known_wet"
         const val KEY_LAST_PROACTIVE_AT = "last_proactive_alert_at"
 
-        val DEFAULT_PLACE = Place("Utrecht", "Utrecht", "Nederland", 52.0907, 5.1214)
+        val DEFAULT_PLACE = Place("Utrecht", lat = 52.0907, lon = 5.1214)
 
         fun sameCoords(a: Place, b: Place): Boolean =
             abs(a.lat - b.lat) < 1e-4 && abs(a.lon - b.lon) < 1e-4
