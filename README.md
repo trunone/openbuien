@@ -146,5 +146,6 @@ before publishing. Enable “Install unknown apps” on the phone or use
 
 ## Licence
 
-Code: MIT (see `LICENSE`). Data and third-party assets keep their own licences as listed above.
+Code: MIT (see `LICENSE`). Third-party components and their licences are listed in
+`THIRD_PARTY_NOTICES.md` and in the table above.
 OpenBuien is an independent project.
