@@ -91,11 +91,14 @@ class MainActivity : Activity() {
     private lateinit var alertStatus: TextView
     private lateinit var updatedText: TextView
 
-    private val executor = Executors.newSingleThreadExecutor()
+    // Multiple requests may overlap briefly after a location change; only the newest generation is rendered.
+    private val executor = Executors.newCachedThreadPool()
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var selected: Place = LocationStore.DEFAULT_PLACE
     private var loading = false
+
+    @Volatile
     private var loadGeneration = 0
     private var lastLoadedAt = 0L
     private var lastFixAt = 0L
@@ -114,7 +117,7 @@ class MainActivity : Activity() {
         override fun run() {
             val nowMs = System.currentTimeMillis()
             if (!loading && (lastLoadedAt == 0L || nowMs - lastLoadedAt > STALE_AFTER_MS)) {
-                refresh(showSpinner = false)
+                requestRefresh(showSpinner = false)
             }
             mainHandler.postDelayed(this, AUTO_REFRESH_CHECK_MS)
         }
@@ -152,7 +155,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.locationBox).setOnClickListener {
             startActivityForResult(Intent(this, LocationsActivity::class.java), REQ_LOCATIONS)
         }
-        btnRefresh.setOnClickListener { refresh(showSpinner = true) }
+        btnRefresh.setOnClickListener { requestRefresh(showSpinner = true) }
         findViewById<ImageButton>(R.id.btnAbout).setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))
         }
@@ -166,7 +169,7 @@ class MainActivity : Activity() {
         setupWebView()
         updateLocationHeader()
         updateAlertUi()
-        refresh(showSpinner = true)
+        requestRefresh(showSpinner = true)
     }
 
     // ------------------------------------------------------------ lifecycle
@@ -178,7 +181,7 @@ class MainActivity : Activity() {
         mainHandler.removeCallbacks(autoRefresh)
         mainHandler.postDelayed(autoRefresh, AUTO_REFRESH_CHECK_MS)
         if (!loading && (lastLoadedAt == 0L || System.currentTimeMillis() - lastLoadedAt > STALE_AFTER_MS)) {
-            refresh(showSpinner = lastLoadedAt == 0L)
+            requestRefresh(showSpinner = lastLoadedAt == 0L)
         }
     }
 
@@ -232,7 +235,8 @@ class MainActivity : Activity() {
         updateLocationHeader()
         if (changed) {
             lastLoadedAt = 0L
-            refresh(showSpinner = true)
+            // Supersedes any request that is still running for the previous location.
+            requestRefresh(showSpinner = true)
         }
     }
 
@@ -243,10 +247,15 @@ class MainActivity : Activity() {
         if (locating || System.currentTimeMillis() - lastFixAt < 30_000L) return
 
         locating = true
+        val requestedFor = selected
         DeviceLocation.requestCurrent(this) { location ->
             locating = false
             lastFixAt = System.currentTimeMillis()
             if (location == null || isFinishing || isDestroyed) return@requestCurrent
+            // Ignore a late GPS fix if the user switched to another location in the meantime.
+            if (!selected.isMyLocation ||
+                abs(selected.lat - requestedFor.lat) > 1e-6 || abs(selected.lon - requestedFor.lon) > 1e-6
+            ) return@requestCurrent
 
             val moved = abs(location.latitude - selected.lat) > 0.001 || abs(location.longitude - selected.lon) > 0.001
             if (moved) {
@@ -254,7 +263,7 @@ class MainActivity : Activity() {
                 store.setSelected(selected)
                 updateLocationHeader()
                 lastLoadedAt = 0L
-                refresh(showSpinner = true)
+                requestRefresh(showSpinner = true)
             }
             if (moved || System.currentTimeMillis() - lastLabelAt > 15 * 60_000L) {
                 updateMyLocationLabel(location.latitude, location.longitude)
@@ -281,10 +290,14 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------- refresh
 
-    private fun refresh(showSpinner: Boolean) {
-        if (loading) return
-        loading = true
+    /**
+     * Starts a load for the currently selected place. If another load is still in flight, it is
+     * superseded: the generation counter invalidates its result and the new request starts
+     * immediately on the thread pool, so the newest location always wins.
+     */
+    private fun requestRefresh(showSpinner: Boolean) {
         val generation = ++loadGeneration
+        loading = true
         val place = selected
         val apiKey = store.knmiApiKey
         val knmiSourceLabel = getString(R.string.nowcast_source_knmi)
@@ -294,6 +307,9 @@ class MainActivity : Activity() {
         if (showSpinner) updatedText.text = getString(R.string.loading)
 
         executor.execute {
+            // A newer request was queued before this one even started: skip it.
+            if (generation != loadGeneration) return@execute
+
             val now = Instant.now()
             val zone = ZoneId.systemDefault()
 
@@ -303,6 +319,8 @@ class MainActivity : Activity() {
             } catch (_: Throwable) {
                 forecast = null
             }
+            // A newer location was selected while the forecast was in flight; skip the radar calls.
+            if (generation != loadGeneration) return@execute
 
             var nowcast: Nowcast? = null
             var radarData: RadarData? = null
@@ -310,12 +328,15 @@ class MainActivity : Activity() {
             if (forecast != null) {
                 // KNMI radar nowcast + radar frames. Base URLs and times come from the open KNMI WMS.
                 val referenceTime = runCatching { KnmiRadarClient.fetchReferenceTime(apiKey) }.getOrNull()
+                if (generation != loadGeneration) return@execute
                 if (referenceTime != null) {
                     radarData = runCatching { KnmiRadarClient.buildRadarData(referenceTime, zone, apiKey) }.getOrNull()
+                    if (generation != loadGeneration) return@execute
                     if (KnmiRadarClient.contains(place.lat, place.lon)) {
                         val radarPoints = runCatching {
                             KnmiRadarClient.fetchNowcast(place.lat, place.lon, referenceTime, apiKey)
                         }.getOrNull()
+                        if (generation != loadGeneration) return@execute
                         if (!radarPoints.isNullOrEmpty()) {
                             nowcast = Nowcast(
                                 points = radarPoints,
@@ -338,7 +359,10 @@ class MainActivity : Activity() {
             }
 
             runOnUiThread {
-                if (isFinishing || isDestroyed || generation != loadGeneration) return@runOnUiThread
+                // Stale results (previous location / superseded refresh) are discarded without
+                // touching the UI state; the newest generation owns the loading flag and button.
+                if (generation != loadGeneration) return@runOnUiThread
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 loading = false
                 btnRefresh.isEnabled = true
                 lastLoadedAt = System.currentTimeMillis()
